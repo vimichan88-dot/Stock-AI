@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026-12-18 盘前投研日报</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --text: #1f2933;
+      --muted: #64748b;
+      --line: #d8dee8;
+      --accent: #0f766e;
+      --accent-weak: #e5f3f1;
+      --warn: #b45309;
+      --danger: #b42318;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell { width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 18px 64px; }
+    .topbar { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; padding: 18px 0 24px; border-bottom: 1px solid var(--line); }
+    .eyebrow { margin: 0 0 8px; color: var(--warn); font-size: 13px; font-weight: 800; letter-spacing: 0; }
+    h1 { margin: 0; font-size: 30px; line-height: 1.2; letter-spacing: 0; }
+    h2 { margin: 0 0 12px; font-size: 18px; line-height: 1.35; letter-spacing: 0; }
+    h3 { margin: 8px 0 10px; font-size: 17px; line-height: 1.35; letter-spacing: 0; }
+    p { line-height: 1.75; }
+    .sub { margin: 8px 0 0; color: var(--muted); }
+    .status-pill, .meta { color: var(--warn); font-size: 14px; font-weight: 800; }
+    .status-pill { color: #fff; background: var(--accent); padding: 8px 10px; border-radius: 6px; white-space: nowrap; }
+    .ai-status { display: inline-flex; width: fit-content; margin: 10px 0 0; padding: 7px 10px; border: 1px solid #b8d7d1; border-radius: 6px; background: #e7f5f1; color: #07594e; font-size: 14px; font-weight: 800; }
+    .ai-status.compact { margin: 8px 0; padding: 5px 8px; font-size: 12px; }
+    .schedule-status { display: inline-flex; width: fit-content; max-width: 100%; margin: 8px 0 0; padding: 6px 9px; border: 1px solid #b8d7d1; border-radius: 6px; background: #e7f5f1; color: #07594e; font-size: 13px; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
+    .schedule-status.compact { margin: 6px 0; padding: 4px 7px; font-size: 12px; }
+    .schedule-status.warning { border-color: #e0a3a3; background: #fff1f1; color: #9a3412; }
+    .schedule-status.manual { border-color: #c9d4e5; background: #f4f7fb; color: #4b647d; }
+    .dashboard { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-top: 20px; }
+    .panel, .report-card, .item-block { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+    .panel { padding: 18px; }
+    .hero-panel { grid-row: span 2; }
+    .hero-panel h2 { font-size: 23px; }
+    .primary-link, .report-link, .back-link { display: inline-flex; align-items: center; min-height: 36px; font-weight: 800; }
+    .signal-list, .plain-list { list-style: none; padding: 0; margin: 0; }
+    .signal-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .signal-list li:last-child { border-bottom: 0; }
+    .signal-list strong { color: var(--accent); white-space: nowrap; }
+    .plain-list li { padding: 7px 0; line-height: 1.55; }
+    .plain-list strong { color: var(--accent); margin-right: 6px; }
+    .history-head { display: flex; justify-content: space-between; gap: 18px; align-items: flex-end; margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .tabs { display: flex; gap: 6px; }
+    .tab { height: 38px; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 6px; padding: 0 12px; cursor: pointer; font-weight: 700; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .search { width: 220px; height: 38px; border: 1px solid var(--line); border-radius: 6px; padding: 0 10px; font-size: 15px; }
+    .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-top: 16px; }
+    .report-card { padding: 18px; display: flex; flex-direction: column; min-height: 260px; }
+    .generated-line { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .report-card p { color: var(--muted); }
+    .report-card ul { padding-left: 18px; margin: 8px 0 12px; }
+    .report-card .report-link { margin-top: auto; }
+    .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 18px; margin-top: 20px; align-items: start; }
+    .report-body { display: grid; gap: 18px; min-width: 0; }
+    .report-body > section { background: transparent; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+    .item-block { padding: 16px; margin: 12px 0; box-shadow: none; min-width: 0; overflow-wrap: anywhere; }
+    .score-line { display: flex; gap: 8px; flex-wrap: wrap; color: var(--warn); font-size: 13px; font-weight: 800; }
+    .event-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .event-grid div { border-left: 4px solid var(--accent); background: #fff; padding: 10px 12px; }
+    .event-grid strong { color: var(--warn); }
+    .event-grid p { margin: 6px 0 0; }
+    .market-block { margin: 12px 0 18px; }
+    .market-block h3 { margin: 0 0 8px; color: var(--warn); }
+    .stock-impact { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .stock-impact div { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 10px; }
+    .stock-impact strong { display: block; color: var(--warn); margin-bottom: 6px; }
+    .stock-impact span { line-height: 1.55; }
+    .read-block { margin: 12px 0; padding: 12px 14px; border-left: 5px solid var(--line); background: #fff; color: var(--text); }
+    .read-block h3 { margin-top: 0; }
+    .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.55; overflow-wrap: anywhere; word-break: break-word; }
+    th { background: var(--accent-weak); color: #134e4a; font-size: 14px; }
+    .idea-facts { display: grid; gap: 8px; margin: 12px 0 0; }
+    .idea-facts div { display: grid; grid-template-columns: 130px 1fr; gap: 10px; }
+    dt { color: var(--muted); font-weight: 800; }
+    dd { margin: 0; line-height: 1.55; }
+    .side-rail { position: sticky; top: 16px; display: grid; gap: 12px; }
+    .rail-block { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 14px; }
+    .rail-block a, .muted-link { display: block; padding: 8px 0; line-height: 1.4; }
+    .muted-link { color: var(--muted); }
+    .empty { color: var(--muted); }
+    .source-line { overflow-wrap: anywhere; }
+    @media (max-width: 860px) {
+      .topbar, .history-head { display: block; }
+      .status-pill { display: inline-flex; margin-top: 14px; }
+      .dashboard, .detail-layout { grid-template-columns: 1fr; }
+      .side-rail { position: static; }
+      .tools { justify-content: flex-start; margin-top: 14px; }
+      .search { width: min(100%, 320px); }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 20px 14px 48px; }
+      h1 { font-size: 24px; }
+      .tabs { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .tab { padding: 0 6px; }
+      .search { width: 100%; }
+      .idea-facts div { grid-template-columns: 1fr; gap: 3px; }
+      .event-grid { grid-template-columns: 1fr; }
+      .stock-impact { grid-template-columns: 1fr; }
+      th, td { padding: 8px 7px; font-size: 13px; }
+      .score-line span { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <main id="app" class="shell detail-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">2026-12-18 · 盘前</p>
+        <h1>2026-12-18 盘前投研日报</h1>
+        <p class="sub">中性偏积极。全球风险资产整体偏强，适合把政策、AI算力、港股科技和顺周期资源放入重点观察池。</p>
+        <p class="sub time-line">生成时间：2026-12-18 09:36:32 北京时间</p>
+        <p class="schedule-status warning">计划：06:30 北京时间｜定时生成偏离计划，较计划时间偏差 +187 分钟｜触发：定时触发</p>
+        <p class="ai-status">AI增强：deepseek / deepseek-chat 调用失败，已使用规则版</p>
+      </div>
+      <a class="back-link" href="../index.html">返回首页</a>
+    </header>
+
+    <section class="detail-layout">
+      <article class="report-body">
+        <section>
+          <h2>今日核心结论</h2>
+          <p>盘前重点是把昨夜全球风险偏好、政策线索和今日A/H股可能交易的主线先排出优先级。 当前市场总判断为：中性偏积极。全球风险资产整体偏强，适合把政策、AI算力、港股科技和顺周期资源放入重点观察池。 本次共纳入 68 条新闻线索和公告线索，最高优先级事件是“宏观：美股三大指数集体大涨，美联储官员称明年或还需加息数次丨美股复盘”。 投资上优先关注“AI算力与半导体链条：从题材热度切到订单验证”，但所有股票清单都应先作为研究和复核池，只有在订单、资金流、价格反应或政策细则继续验证后才适合提高仓位。</p>
+        </section>
+        <section><h2>全球市场速览</h2>
+        <div class="market-block">
+          <h3>中国大陆</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>上证指数</td>
+            <td>3631.01</td>
+            <td>+0.41%</td>
+          </tr>
+
+
+          <tr>
+            <td>深成指数</td>
+            <td>10887.03</td>
+            <td>+0.68%</td>
+          </tr>
+
+
+          <tr>
+            <td>沪深300</td>
+            <td>4010.13</td>
+            <td>+0.44%</td>
+          </tr>
+
+
+          <tr>
+            <td>创业板指</td>
+            <td>2385.84</td>
+            <td>+0.82%</td>
+          </tr>
+
+
+          <tr>
+            <td>科创50</td>
+            <td>1354.07</td>
+            <td>+1.04%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="market-block">
+          <h3>香港市场</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>恒生指数</td>
+            <td>22166.47</td>
+            <td>+1.34%</td>
+          </tr>
+
+
+          <tr>
+            <td>恒生科技</td>
+            <td>3607.99</td>
+            <td>+1.52%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="market-block">
+          <h3>美国市场</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>标普500</td>
+            <td>7196.60</td>
+            <td>+3.19%</td>
+          </tr>
+
+
+          <tr>
+            <td>纳斯达克100</td>
+            <td>27406.29</td>
+            <td>+4.39%</td>
+          </tr>
+
+
+          <tr>
+            <td>道琼斯工业指数</td>
+            <td>48973.79</td>
+            <td>+2.21%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="market-block">
+          <h3>日韩市场</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>日经225</td>
+            <td>60669.95</td>
+            <td>+4.54%</td>
+          </tr>
+
+
+          <tr>
+            <td>韩国KOSPI</td>
+            <td>5190.05</td>
+            <td>+2.98%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="market-block">
+          <h3>欧洲市场</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>欧洲STOXX 600</td>
+            <td>629.03</td>
+            <td>-0.89%</td>
+          </tr>
+
+
+          <tr>
+            <td>德国DAX</td>
+            <td>24823.37</td>
+            <td>-1.27%</td>
+          </tr>
+
+
+          <tr>
+            <td>英国富时100</td>
+            <td>10496.60</td>
+            <td>-1.02%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="market-block">
+          <h3>大宗商品与外汇</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>黄金 ETF</td>
+            <td>335.09</td>
+            <td>-1.19%</td>
+          </tr>
+
+
+          <tr>
+            <td>美元/离岸人民币</td>
+            <td>6.71</td>
+            <td>-0.01%</td>
+          </tr>
+
+
+          <tr>
+            <td>WTI 原油</td>
+            <td>80.37</td>
+            <td>+2.59%</td>
+          </tr>
+
+
+          <tr>
+            <td>COMEX 铜</td>
+            <td>5.47</td>
+            <td>+4.83%</td>
+          </tr>
+
+
+          <tr>
+            <td>比特币</td>
+            <td>45322.59</td>
+            <td>+3.03%</td>
+          </tr>
+
+
+          <tr>
+            <td>以太坊</td>
+            <td>1452.03</td>
+            <td>+6.86%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <div class="market-block">
+          <h3>债券与风险偏好</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>指标</th><th>数值</th><th>变化</th></tr></thead>
+              <tbody>
+          <tr>
+            <td>美债 10 年收益率</td>
+            <td>4.97</td>
+            <td>+1.55%</td>
+          </tr>
+
+
+          <tr>
+            <td>VIX 波动率</td>
+            <td>20.38</td>
+            <td>-14.26%</td>
+          </tr>
+        </tbody>
+            </table>
+          </div>
+        </div>
+    </section>
+        <section id="events"><h2>今日核心事件</h2><article class="item-block">
+            <div class="score-line"><span>重要程度 89 / 100</span><span>置信度 81 / 100</span></div>
+            <h3>1. 宏观：美股三大指数集体大涨，美联储官员称明年或还需加息数次丨美股复盘</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：美股三大指数集体大涨；同时涉及美联储官员称明年或还需加息数次丨美股复盘；能源冲击持续；同时涉及欧洲央行如期加息25个基点；2027年通胀预期上调至3.1%，量化信息包括25个、3.1%、25个基点；英镑下挫；同时涉及英国疲弱经济数据令英国央行前景蒙阴；美联储收紧政策支撑美元。量化线索：25个、3.1%、25个基点。投研解读：先判断它影响利率、美元、通胀、商品还是风险偏好，再映射到成长、资源、高股息和港股科技。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏利好，但需要继续用订单、资金流、价格反应或政策细则验证。 事件内容：美股三大指数集体大涨；同时涉及美联储官员称明年或还需加息数次丨美股复盘；能源冲击持续；同时涉及欧洲央行如期加息25个基点；2027年通胀预期上调至3.1%，量化信息包括25个、3.1%、25个基点。量化跟踪：25个、3.1%、25个基点。市场影响分析：宏观变量通过美元、美债、人民币、商品和风险偏好影响权益估值。利率下行通常利好成长股和港股科技；美元走强、油价或通胀压力上行，会压制高估值资产，并提高黄金、能源和高股息资产的配置价值。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：逆回购规模、DR007、国债收益率、A股成交额。投资建议：不直接据此买入，先观察利率、美元和商品价格是否同步确认，再决定成长、资源或高股息的配置倾斜。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>黄金、能源、红利资产、出口链</p>
+            <p><strong>风险观察：</strong>利率反向波动、汇率压力、地缘风险扩散、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>紫金矿业(601899/02899.HK)、山东黄金(600547)、中国海油(600938/00883.HK)、红利ETF(515180)、黄金ETF(518880)</span></div>
+              <div><strong>利空股票清单</strong><span>航空股、高外债房企、高估值成长股、进口成本敏感公司</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：21财经；发布时间：2026-12-18T00:37:00+00:00；检索主题：全球宏观与央行；原始标题：美股三大指数集体大涨，美联储官员称明年或还需加息数次丨美股复盘 - 21财经、<a href="https://news.google.com/rss/articles/CBMijAFBVV95cUxQRlpyd19Jamlod3JMRmoyX1FZakZudkJjbnpMTWJoRGJCcTJYVVNCeldGakRmUWMwNUtiMG84aHZJcFhIeWJQLXNXcGhfUjZjdW1reGlBQzFEU3NFZ09TS1dVRFdfUzdMeEttU3RyTGV6NUQzX2sxVWl5SDVoZzZILVBnOTRLN2lTSmk0cA?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：上海有色金属网；发布时间：2026-12-18T01:27:51+00:00；检索主题：全球宏观与央行；原始标题：能源冲击持续，欧洲央行如期加息25个基点，2027年通胀预期上调至3.1% - 上海有色金属网、<a href="https://news.google.com/rss/articles/CBMickFVX3lxTFBRTEs5RDBYQjlneUF3YjlhZkRrNDRKQW9CdnRTUU5fdHhLUnJ6cEFLa2dwRC1mbldubEZsTV9KUjBaYzVlQS1CbFRTeUNHT0pKRTI5TlZzdzdteVMzd3paLVA5T1VUYzlCTEctNFNLWjJKQQ?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：VT Markets；发布时间：2026-12-17T03:50:42+00:00；检索主题：未来7天事件日历；原始标题：英镑下挫：英国疲弱经济数据令英国央行前景蒙阴，美联储收紧政策支撑美元 - VT Markets、<a href="https://news.google.com/rss/articles/CBMixwFBVV95cUxOVVdhSnFRaDJYYjhkWDY1anU5SGhjUHVydkRDM3JFX2xnYjdnU1cxUjdnc3N6TnNRd0hmd0RrT2x1MmhFc3dtSnN3Xy04aTd5S2xoTUZKMGwwd2laWGEtbmNjYjNXd2VUTzViOTFNT3B2TllzMm1SX2tpaFBUbDRvWW5FWUc3X2pLcEhTUlFHTnBkQzlaT1JkQVRlbXIyeUZuWFZqSTFSWU4waWRSelNiSnFBalQtaFZxd2pWSW84VTRIY0lnSGxB?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 86 / 100</span><span>置信度 88 / 100</span></div>
+            <h3>2. 宏观：国际油价大幅收涨超4% 特朗普重申美联储应降低利率 | 环球市场</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：国际油价大幅收涨超4% 特朗普重申美联储应降低利率；同时涉及环球市场，量化信息包括超4%、4%；美股全线上涨；同时涉及美联储应降息；欧洲央行上调三大关键利率25个基点，量化信息包括25个、25个基点。量化线索：超4%、25个、4%、25个基点。投研解读：先判断它影响利率、美元、通胀、商品还是风险偏好，再映射到成长、资源、高股息和港股科技。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏利好，但需要继续用订单、资金流、价格反应或政策细则验证。 事件内容：国际油价大幅收涨超4% 特朗普重申美联储应降低利率；同时涉及环球市场，量化信息包括超4%、4%；美股全线上涨；同时涉及美联储应降息。量化跟踪：超4%、25个、4%、25个基点。市场影响分析：宏观变量通过美元、美债、人民币、商品和风险偏好影响权益估值。利率下行通常利好成长股和港股科技；美元走强、油价或通胀压力上行，会压制高估值资产，并提高黄金、能源和高股息资产的配置价值。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：WTI/布伦特油价、库存数据、OPEC+供给、航运和地缘风险。投资建议：可先做研究池和小仓位观察，优先选择有订单、业绩或资金流验证的龙头，避免追逐没有基本面支撑的补涨股。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>黄金、能源、红利资产、出口链</p>
+            <p><strong>风险观察：</strong>利率反向波动、汇率压力、地缘风险扩散、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>紫金矿业(601899/02899.HK)、山东黄金(600547)、中国海油(600938/00883.HK)、红利ETF(515180)、黄金ETF(518880)</span></div>
+              <div><strong>利空股票清单</strong><span>航空股、高外债房企、高估值成长股、进口成本敏感公司</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：东方财富；发布时间：2026-12-17T23:13:41+00:00；检索主题：全球宏观与央行；原始标题：国际油价大幅收涨超4% 特朗普重申美联储应降低利率 | 环球市场 - 东方财富、<a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE1Rc3k3OWlENWZhdU9QeHVkRWpzTF9FbklIVjN0eDF3NkNTR05ib2h1S3h3bEFnZFBwaV9EWEtGUmRyZm1zUHNPbkRBTDZKUkprdzVJa1QtNHVEMk03ZXg1bXdSQQ?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：国际金融报；发布时间：2026-12-18T00:54:00+00:00；检索主题：全球宏观与央行；原始标题：美股全线上涨！特朗普：美联储应降息 - 国际金融报、<a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE5vUTByMDI4QmhmckRLTW1JLWVkTTZBdnNKQXBLSnNMLVFGMXBYbTk3Q1JTcnhpVWNOX0R3OHNCWTJBVjRUWncwbThJWVNYMnRXZy1EcUtieS1iUTg0SE5rY0s2bw?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：新华网；发布时间：2026-12-17T15:37:20+00:00；检索主题：全球宏观与央行；原始标题：欧洲央行上调三大关键利率25个基点 - 新华网、<a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE56dUZWM3NKX1RDN3hlbVR2ZjhiclloeU83ck1OUkpMa0RuLUtTV1hoYTZXQzR3WTN0cE5Fb3l4S1FaNWk1NmRPRG85MThzVDBJZlUyeXVoRnlZQVIyRFdjM0VUdFJ6NmRvekZ4T1JGLUdKTnZ0bFh2UUM0WjJMOHM?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 85 / 100</span><span>置信度 88 / 100</span></div>
+            <h3>3. 公告：三季报5500亿社保基金动向！新进146只个股，增持195只、减持1...</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：三季报5500亿社保基金动向；同时涉及新进146只个股；增持195只、减持138只，量化信息包括146只、195只、138只；多空辩论更新；同时涉及广田集团回购推进至5；168万元；多空辩论更新；同时涉及维通利拟回购6000万至1亿元；分歧聚焦盈利质量与估值，量化信息包括1亿元。量化线索：146只、195只、138只、1亿元。投研解读：公告只有改变未来收入、利润率、现金流或资本开支路径时才是实质催化，订单金额和履约周期比标题更重要。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：结构分化，说明同一主题内部同时存在受益链条和承压链条，需要按环节拆开。 事件内容：三季报5500亿社保基金动向；同时涉及新进146只个股；增持195只、减持138只，量化信息包括146只、195只、138只；多空辩论更新；同时涉及广田集团回购推进至5；168万元。量化跟踪：146只、195只、138只、1亿元。市场影响分析：公司公告只有在改变未来收入、利润率、现金流或资本开支路径时才构成实质催化。重大合同、回购增持和业绩上修偏利好；减持、亏损扩大、订单取消和监管问询偏利空。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：订单金额占收入比例、毛利率指引、现金流、履约周期。投资建议：先降低追高意愿，把相关股票清单作为风险排查池；只有龙头放量企稳且基本面未恶化时再考虑低吸。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>公告涉及公司、相关产业链、同业龙头</p>
+            <p><strong>风险观察：</strong>公告细节不及预期、履约周期拉长、利润率低于市场预期、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>同业替代受益公司、订单外溢产业链龙头、高股息防守资产、相关行业ETF</span></div>
+              <div><strong>利空股票清单</strong><span>订单被替代公司、同业竞争弱势公司、减持或业绩下修公司</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：财联社；发布时间：2026-12-17T21:05:29+00:00；检索主题：上市公司公告线索；原始标题：三季报5500亿社保基金动向！新进146只个股，增持195只、减持138只 - 财联社、<a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE5EQU02YzZBUzBiZ2RMcVUwWktaaUdyc0dPUlBRX1NNb3ByVFBLMUxab2F5TERVZ0tvNmY1T0pOcmxUbkdXcUhwVw?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：证券之星；发布时间：2026-12-17T19:39:00+00:00；检索主题：上市公司公告线索；原始标题：多空辩论更新：广田集团回购推进至5,168万元，大股东减持与面值退市风险并存 - 证券之星、<a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE45aWc2c29YN1Y2cDBlMFZ3dUlXenFUOEpVdFNpSEdhZm9sUjJlS3J1Z2pXeWRtVEtfVlYwTTJUQ0xaTkFFNHlfSEVORXhHd0Nkb2xvSV9LNlZDR2NZZW5rd1N3?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：证券之星；发布时间：2026-12-17T19:18:06+00:00；检索主题：上市公司公告线索；原始标题：多空辩论更新：维通利拟回购6000万至1亿元，分歧聚焦盈利质量与估值 - 证券之星、<a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTFA2d0ZPWUFTNzFvd3VqNzhLcFd2UGZSUGEzWmtvZ29KVWwtR2NUbHc1ek0zaXBDVWRWTlM1TU0ydmZBR1pNLXAzMnJhU1pYREdhT19vcEhQTm83VHVYa2hHZFFn?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 81 / 100</span><span>置信度 88 / 100</span></div>
+            <h3>4. 港股：港股晶存科技上市首日开盘大涨超28%_股市直击</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：港股晶存科技上市首日开盘大涨超28%_股市直击，量化信息包括超28%、28%；12月17日港股科技ETF天弘（159128）份额减少100.00万份；同时涉及最新份额18.13亿份；最新规模10.44亿元，量化信息包括10.44亿元；12月17日港股收盘；同时涉及恒指跌0.38% 恒生科技指数跌0.08%，量化信息包括0.38%、0.08%。量化线索：超28%、10.44亿元、0.38%、0.08%、28%。投研解读：港股机会通常需要美元走弱、南向资金和平台经济预期共振；单条新闻只能作为触发，持续性要看恒生科技成交和龙头回购。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏利好，但需要继续用订单、资金流、价格反应或政策细则验证。 事件内容：港股晶存科技上市首日开盘大涨超28%_股市直击，量化信息包括超28%、28%；12月17日港股科技ETF天弘（159128）份额减少100.00万份；同时涉及最新份额18.13亿份；最新规模10.44亿元，量化信息包括10.44亿元。量化跟踪：超28%、10.44亿元、0.38%、0.08%、28%。市场影响分析：港股对美元、美债和南向资金很敏感。若南向持续流入且美元走弱，平台经济、恒生科技和高股息资产更容易修复；若只是单日反弹而成交没有放大，港股科技的持续性不足，容易回到震荡。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：恒生科技成交额、南向资金净流入、美元指数、平台龙头回购。投资建议：作为跟踪线索处理，等待价格、成交额和后续权威信息形成三重确认。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>港股科技、互联网平台、高股息、南向资金重仓</p>
+            <p><strong>风险观察：</strong>美元走强、南向资金流入放缓、平台业绩指引转弱、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>腾讯控股(00700.HK)、阿里巴巴-W(09988.HK)、美团-W(03690.HK)、小米集团-W(01810.HK)、恒生科技ETF(513180)</span></div>
+              <div><strong>利空股票清单</strong><span>高杠杆地产链港股、成交低迷券商股、弱基本面小市值港股</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：证券之星；发布时间：2026-12-18T01:26:33+00:00；检索主题：港股科技与南向；原始标题：港股晶存科技上市首日开盘大涨超28%_股市直击 - 证券之星、<a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE1iM3lBWnFrQm9mYVJOTTFJa2NFWDVJSVJaNXJLdUhzbWVCSUppR0RXRUJKVkRBZEt4NzdYZGZpSTdBOVhOd0lvdGxxWXYwc05TTS02eHk2NlUyWlRtUUt0T3ZB?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：新浪财经；发布时间：2026-12-18T01:04:52+00:00；检索主题：港股科技与南向；原始标题：12月17日港股科技ETF天弘（159128）份额减少100.00万份，最新份额18.13亿份，最新规模10.44亿元 - 新浪财经、<a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxPQ0V3RXYtNkNsTmtuT3JpWWRLdDFrOU1YTS1mZDVqWmNTdGZhaWhDMjJ0MWVZSzJidmVlaXVYY3dhaWpqeEhaaS0zVGFWeHUtbmg1OFJIZWNXblNKZ1RUQmFaX0NpVkk3dUw2VGJRWWJLZlBxM3YzZVN1NWFxUHFuMWRDRXFyNzZRcXRZSG9wMXFDWVJUVzJWek1lYw?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：中金在线；发布时间：2026-12-17T09:04:01+00:00；检索主题：港股科技与南向；原始标题：12月17日港股收盘：恒指跌0.38% 恒生科技指数跌0.08% - 中金在线、<a href="https://news.google.com/rss/articles/CBMiakFVX3lxTFBTUFlFdTFZcUpwVDFjSWZBdm4wM2V6ZEFPRHlVdExYVm1JNWdVajlBei1CMWZ4ZHN4elluNXBQb0Z5VFpJMS04d0lJTTZvWm05ckkxVjFhSDl1aGZHdTZHQ1FDZFFqdTZ5YlE?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 81 / 100</span><span>置信度 86 / 100</span></div>
+            <h3>5. A股：联合水务今日大宗交易折价成交840.08万股 成交额5149.68万...</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：联合水务今日大宗交易折价成交840.08万股 成交额5149.68万元，量化信息包括840.08万股；沪深交易所接连发声；同时涉及A股7连阳稳指数背后逻辑曝光；埃夫特-U大宗交易成交100.00万股 成交额1578.00万元，量化信息包括100.00万股。量化线索：840.08万股、100.00万股。投研解读：需要拆成政策、成交额、行业主线、机构资金和权重股贡献，只有多项共振时才适合提高仓位。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏中性，更适合作为观察线索，不宜直接当成交易信号。 事件内容：联合水务今日大宗交易折价成交840.08万股 成交额5149.68万元，量化信息包括840.08万股；沪深交易所接连发声；同时涉及A股7连阳稳指数背后逻辑曝光。量化跟踪：840.08万股、100.00万股。市场影响分析：A股事件最重要的是看成交额和主线集中度。政策和资金共振时，券商、核心资产、科技成长和主题龙头会受益；如果只有题材轮动而没有成交配合，高位主题股容易分化，低位防守和红利资产相对占优。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：沪深两市成交额、北向/ETF资金、主题龙头封单和换手、政策细则落地。投资建议：作为跟踪线索处理，等待价格、成交额和后续权威信息形成三重确认。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>券商、核心资产、科技成长、政策受益行业</p>
+            <p><strong>风险观察：</strong>成交额不足、政策预期落空、主题轮动过快、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>东方财富(300059)、中信证券(600030)、沪深300ETF(510300)、科创50ETF(588000)、创业板ETF(159915)</span></div>
+              <div><strong>利空股票清单</strong><span>高位题材股、业绩下修公司、高质押小盘股</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：东方财富；发布时间：2026-12-17T23:57:51+00:00；检索主题：A股政策与资金；原始标题：联合水务今日大宗交易折价成交840.08万股 成交额5149.68万元 - 东方财富、<a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTFA0UzdsUEhkMVNKSVQxTnM2TTJFQnhnV3lHNDU0U21WdUhzTXBkcjVIdHZWTFZuek0yNFFqT3BtYm9TY3VybXhPdHI2TUtJMkV2Y1RHWVJSenl0ZU00SXBRdA?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：新浪网；发布时间：2026-12-17T22:13:45+00:00；检索主题：A股政策与资金；原始标题：沪深交易所接连发声，A股7连阳稳指数背后逻辑曝光 - 新浪网、<a href="https://news.google.com/rss/articles/CBMickFVX3lxTFBBdXR4U3JrUW1GMl9iZXdESDVNeC1yZEFnX3M3NjBSMHk0V1Rpcy1wRDlCbzlfOHZtb200dzhCUzh6YWtXLXh3U28zMFF1YTVMV3Y4MzhXeGo4MHlTTDdLUkNyVDBlNXNmM2Q2djBwVkVoQQ?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：证券之星；发布时间：2026-12-17T14:42:59+00:00；检索主题：A股政策与资金；原始标题：埃夫特-U大宗交易成交100.00万股 成交额1578.00万元 - 证券之星、<a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE9Jc09sbW5EYmR2Tl9NRDJQRzFZeGxnMmlBaUVONnlJMEdVczBhSFE1YmVOS25FbC1CRnlncDlGbHZadUlJTUctZ2ttSDhGdF9lTGtiOEZlNEVHZXJnd1A4eQ?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 80 / 100</span><span>置信度 86 / 100</span></div>
+            <h3>6. 公告：SK海力士完成年内第二轮股票回购 今年累计投入60万亿韩元</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：SK海力士完成年内第二轮股票回购 今年累计投入60万亿韩元，量化信息包括60万亿；多空辩论更新；同时涉及晨化股份回购方案落地；注销式回购与报表质量分歧。量化线索：60万亿。投研解读：公告只有改变未来收入、利润率、现金流或资本开支路径时才是实质催化，订单金额和履约周期比标题更重要。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏利好，但需要继续用订单、资金流、价格反应或政策细则验证。 事件内容：SK海力士完成年内第二轮股票回购 今年累计投入60万亿韩元，量化信息包括60万亿；多空辩论更新；同时涉及晨化股份回购方案落地；注销式回购与报表质量分歧。量化跟踪：60万亿。市场影响分析：公司公告只有在改变未来收入、利润率、现金流或资本开支路径时才构成实质催化。重大合同、回购增持和业绩上修偏利好；减持、亏损扩大、订单取消和监管问询偏利空。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：订单金额占收入比例、毛利率指引、现金流、履约周期。投资建议：回看公告原文和财务口径，只有订单金额、毛利率或现金流能改变盈利预测时才提高关注。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>公告涉及公司、相关产业链、同业龙头</p>
+            <p><strong>风险观察：</strong>公告细节不及预期、履约周期拉长、利润率低于市场预期、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>公告涉及公司、同产业链龙头、相关行业ETF</span></div>
+              <div><strong>利空股票清单</strong><span>订单被替代公司、同业竞争弱势公司、减持或业绩下修公司</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：财联社；发布时间：2026-12-17T09:29:10+00:00；检索主题：上市公司公告线索；原始标题：SK海力士完成年内第二轮股票回购 今年累计投入60万亿韩元 - 财联社、<a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE5sVUVLMUItaXZDdFl6TkN2cVdPMlZ5NS1MdXlkOFpoZ1dheFdUNHQ2RXQzNlpUckwwS1p0V0NaaVZ3c1NfMng1Mg?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：证券之星；发布时间：2026-12-17T19:32:08+00:00；检索主题：上市公司公告线索；原始标题：多空辩论更新：晨化股份回购方案落地，注销式回购与报表质量分歧 - 证券之星、<a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTFBBVkFLaTJXYTB0Q0pfUUtRdDNFSFR3SkhrRFYydHdEQzIxQnRiZXdYZnkzSUVwOTBUeEpzaE1UbVA2NTJ4MWlQSVJNX0cxMDB1NzRXd1Z0Zlk2TnFVUktWclpR?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 79 / 100</span><span>置信度 88 / 100</span></div>
+            <h3>7. AI：港股收盘 | 三大指数弱势震荡 AI概念股表现活跃</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：港股收盘；同时涉及三大指数弱势震荡 AI概念股表现活跃；多空辩论更新；同时涉及深南电路调研口径六次一致；AI算力需求与现金流背离；Hercules Capital or First Merchants；同时涉及The One Dividend Stock I’d Hold for the Next 10 Years。量化线索：暂无明确数值，先按可复核事件本身跟踪。投研解读：重点不是题材热度，而是算力需求、云厂商资本开支、服务器/光模块订单和应用付费能否互相验证；只有订单和业绩跟上，估值扩张才有持续性。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏中性，更适合作为观察线索，不宜直接当成交易信号。 事件内容：港股收盘；同时涉及三大指数弱势震荡 AI概念股表现活跃；多空辩论更新；同时涉及深南电路调研口径六次一致；AI算力需求与现金流背离。量化跟踪：暂无直接数值，需用后续价格、订单、成交额或资金流验证。市场影响分析：如果线索指向资本开支上修、订单兑现或AI应用加速，股票市场通常先交易光模块、服务器、PCB、液冷、IDC和半导体设备。如果线索指向指数大跌、估值拥挤或订单低于预期，则利空高估值、缺少真实订单的AI题材，资金会转向已有业绩兑现的龙头。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：云厂商资本开支指引、GPU/服务器出货、光模块订单与价格、龙头成交额和相对强弱。投资建议：作为跟踪线索处理，等待价格、成交额和后续权威信息形成三重确认。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>光模块、服务器、AI芯片、IDC、云计算</p>
+            <p><strong>风险观察：</strong>云厂商资本开支低于预期、订单无法兑现到利润、估值拥挤、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>中际旭创(300308)、新易盛(300502)、工业富联(601138)、寒武纪(688256)、英伟达(NVDA)</span></div>
+              <div><strong>利空股票清单</strong><span>高估值无订单AI题材股、算力租赁弱现金流公司、低端服务器代工企业</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：财联社；发布时间：2026-12-17T08:42:00+00:00；检索主题：港股科技与南向；原始标题：港股收盘 | 三大指数弱势震荡 AI概念股表现活跃 - 财联社、<a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE5NOU9EY2FWMGtzSVBBSUFzUFR5YjVsWGJOWm5sV0RDeW1MT0tqZ0ZoazRmSWhPYzlfTnk3ZkI0SXVUZm9BX05oYg?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：证券之星；发布时间：2026-12-17T19:25:57+00:00；检索主题：AI算力产业链；原始标题：多空辩论更新：深南电路调研口径六次一致，AI算力需求与现金流背离 - 证券之星、<a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE50UzJiVWJPdGtZSVAtX0tRWDR4T2R5LUVNRFdTVGFNc0xzZ2pDbVprSEFZdHQ0NkthZ3pWb2I1STk3ZjNGa3d3bVI0S0tPc2xOU0t3WGRHSF9tZ0RoZnJDam1B?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：TIKR.com；发布时间：2026-12-17T13:59:27+00:00；检索主题：美股AI与云资本开支；原始标题：Hercules Capital or First Merchants: The One Dividend Stock I’d Hold for the Next 10 Years - TIKR.com、<a href="https://news.google.com/rss/articles/CBMiuAFBVV95cUxNZl9PWkxyLVpRQUpXa3pYdkdpcW5KR2Vld1dkNnlMQWhPU1VDeFpNMEVHM1lIZFhVYk55enlCbnZ4Z0cwUTlMNERxa2phRFRTay1fRFU2U1Z1cXpub1BWUlQzMW9LLWpGWlN3bzVLS0kxaGZ4VDR0R28yY1VIMUhwVVRVamEtcXlkRGNRdlBBTm9mT19IanhybHpveWRlUEZxUTN4blVVWVZ4Vm9ZeUlLZVZWWG5Md1ZO?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 79 / 100</span><span>置信度 80 / 100</span></div>
+            <h3>8. AI：投资人熊伟铭：2027市场告别“AI狂热”，具身智能投资热潮或已结束</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：投资人熊伟铭；同时涉及2027市场告别“AI狂热”；具身智能投资热潮或已结束；The $440 Billion Threat Faced by Microsoft；同时涉及Amazon and Google；Elizabeth Warren’s AI Data Center Tax；Amazon&#x27;s CEO Says AWS Can Become a $1 Trillion Business - If It Can Stomach a $220 Billion Bill First。量化线索：暂无明确数值，先按可复核事件本身跟踪。投研解读：重点不是题材热度，而是算力需求、云厂商资本开支、服务器/光模块订单和应用付费能否互相验证；只有订单和业绩跟上，估值扩张才有持续性。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏中性，更适合作为观察线索，不宜直接当成交易信号。 事件内容：投资人熊伟铭；同时涉及2027市场告别“AI狂热”；具身智能投资热潮或已结束；The $440 Billion Threat Faced by Microsoft；同时涉及Amazon and Google；Elizabeth Warren’s AI Data Center Tax。量化跟踪：暂无直接数值，需用后续价格、订单、成交额或资金流验证。市场影响分析：如果线索指向资本开支上修、订单兑现或AI应用加速，股票市场通常先交易光模块、服务器、PCB、液冷、IDC和半导体设备。如果线索指向指数大跌、估值拥挤或订单低于预期，则利空高估值、缺少真实订单的AI题材，资金会转向已有业绩兑现的龙头。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：云厂商资本开支指引、GPU/服务器出货、光模块订单与价格、龙头成交额和相对强弱。投资建议：作为跟踪线索处理，等待价格、成交额和后续权威信息形成三重确认。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>光模块、服务器、AI芯片、IDC、云计算</p>
+            <p><strong>风险观察：</strong>云厂商资本开支低于预期、订单无法兑现到利润、估值拥挤、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>中际旭创(300308)、新易盛(300502)、工业富联(601138)、寒武纪(688256)、英伟达(NVDA)</span></div>
+              <div><strong>利空股票清单</strong><span>高估值无订单AI题材股、算力租赁弱现金流公司、低端服务器代工企业</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：QQ News；发布时间：2026-12-17T23:05:03+00:00；检索主题：AI算力产业链；原始标题：投资人熊伟铭：2027市场告别“AI狂热”，具身智能投资热潮或已结束 - QQ News、<a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE9zclNhNldpdU5kdkx6VmdmMEUyek5TcHdNLUxKT0NnLTVnVDlUMXBjYjhIVWdKNFk1anlNVHRyV1NBQk1LdHhmdk5SZjk4QkxxTXlrTVpn?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：TIKR.com；发布时间：2026-12-17T14:48:45+00:00；检索主题：美股AI与云资本开支；原始标题：The $440 Billion Threat Faced by Microsoft, Amazon and Google: Elizabeth Warren’s AI Data Center Tax - TIKR.com、<a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxQT1JmNjBvUC12WkxOeEVmcnR3NF8xOHdOOXBReE1KaUx4eEJoWWlOTk1oZi05aUQzQ3NJVWJrcnZqOWRYTUZIcHRRZDlxdWlnaTRXVHNKdWpZNnVpUHVxRGNCX2xYMzRhd2VDVTRwQ0JxNDgyOUVKOVpWanh1Z2htbVpxTGJZcmNxQmpuSWw3cXBnWFh6eHhRMm82MzRNSWhlZ2tpWnVidXN1NHZNaEVTUE5jWmxmTHJQeUJVTXVFWW9wMFk?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：Moomoo；发布时间：2026-12-17T11:30:31+00:00；检索主题：美股AI与云资本开支；原始标题：Amazon&#x27;s CEO Says AWS Can Become a $1 Trillion Business - If It Can Stomach a $220 Billion Bill First - Moomoo、<a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxOWTZ6XzFxWlU3SU1OaXc0LUNSaURhOFRYUlFGSGxUVVJJSElMVmhYZmxCbUdrRGlQZWQyUUpfZ195a3YzaFUzVEhnWHZPbXpYTEhCUXVhTUF5TDJ0MWNNNGQtTUZMdVRfTGE1c0thNEdKeFF3QnJ6RWdUVmJQTzI1TG52dHoyeUZYODZsaHB4NEJuamJqRUx2bWNn?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 78 / 100</span><span>置信度 88 / 100</span></div>
+            <h3>9. 宏观：国际原油期货结算价大幅收涨</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：国际原油期货结算价大幅收涨；大宗交易；同时涉及赤峰黄金成交1006.60万元（12-17）；深探｜平桂“聚金”——非黄金主产区；同时涉及却炼出百亿黄金珠宝产业链。量化线索：暂无明确数值，先按可复核事件本身跟踪。投研解读：先判断它影响利率、美元、通胀、商品还是风险偏好，再映射到成长、资源、高股息和港股科技。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏中性，更适合作为观察线索，不宜直接当成交易信号。 事件内容：国际原油期货结算价大幅收涨；大宗交易；同时涉及赤峰黄金成交1006.60万元（12-17）。量化跟踪：暂无直接数值，需用后续价格、订单、成交额或资金流验证。市场影响分析：宏观变量通过美元、美债、人民币、商品和风险偏好影响权益估值。利率下行通常利好成长股和港股科技；美元走强、油价或通胀压力上行，会压制高估值资产，并提高黄金、能源和高股息资产的配置价值。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：现货黄金价格、实际利率、美元指数、央行购金和ETF持仓。投资建议：不直接据此买入，先观察利率、美元和商品价格是否同步确认，再决定成长、资源或高股息的配置倾斜。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>黄金、能源、红利资产、出口链</p>
+            <p><strong>风险观察：</strong>利率反向波动、汇率压力、地缘风险扩散、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>紫金矿业(601899/02899.HK)、山东黄金(600547)、中国海油(600938/00883.HK)、红利ETF(515180)、黄金ETF(518880)</span></div>
+              <div><strong>利空股票清单</strong><span>航空股、高外债房企、高估值成长股、进口成本敏感公司</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：东方财富；发布时间：2026-12-17T19:38:40+00:00；检索主题：全球风险资产；原始标题：国际原油期货结算价大幅收涨 - 东方财富、<a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE5MUDBEczlaY1kxNFgwLVdtbTNCaVZYejIxRXAxMi1lTUs0WWt6MjljM0k5NmdiVFFMNFJvU1hPclM4VDhpeHhGdmJYQzRPV1YwRnlvRmpwcGhsdklNWEdEZjZUdw?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：东方财富；发布时间：2026-12-17T23:57:49+00:00；检索主题：大宗商品与资源；原始标题：大宗交易：赤峰黄金成交1006.60万元（12-17） - 东方财富、<a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE10VEQ2eFpsWlZFbk0tWTJJcDRfQ3pWRi1EUjhPN3lsRmJTOEVqTVRnMGkwZFFiSmRDMko2MzhFb2ZEQ25yQ012RHVyRjFrdHZjZ3RNaHVSdjdGR0ZCbjdDQw?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：广西新闻网；发布时间：2026-12-18T00:47:00+00:00；检索主题：大宗商品与资源；原始标题：深探｜平桂“聚金”——非黄金主产区，却炼出百亿黄金珠宝产业链 - 广西新闻网、<a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE96MmNDWHM0cmxDdXFhYTQ2X2xyTkxjWERWY3JsM20xVTIyQTBrN0Q1eU5YTmYxQldCRU82T0dxR1NRUjdVZGpGTTdmNkwxUllRR2ZoSmI3TmZDQWpoY2tfYjdSeHBiWld5VjRXOEFmUW04TnNhY053dEFKc2pHcGc?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article>
+<article class="item-block">
+            <div class="score-line"><span>重要程度 76 / 100</span><span>置信度 88 / 100</span></div>
+            <h3>10. 能源电力：总投资90亿元储能电芯项目在宜宾投产</h3>
+            <div class="event-grid">
+              <div>
+                <strong>最新动态</strong>
+                <p>可复核事实：总投资90亿元储能电芯项目在宜宾投产，量化信息包括90亿元；海外研选；同时涉及全球电池供需比或2029年触底 储能增长难抵过剩；低温巡检充电桩 保障冬日绿色出行。量化线索：90亿元。投研解读：若线索指向电网投资、储能招标、核电审批或电力市场化，优先看订单确定性和招标价格，避免只买概念不看利润率。</p>
+              </div>
+              <div>
+                <strong>市场影响</strong>
+                <p>方向判断：偏利好，但需要继续用订单、资金流、价格反应或政策细则验证。 事件内容：总投资90亿元储能电芯项目在宜宾投产，量化信息包括90亿元；海外研选；同时涉及全球电池供需比或2029年触底 储能增长难抵过剩。量化跟踪：90亿元。市场影响分析：能源电力的核心机会来自电网投资、储能招标、核电审批和电力市场化。利好通常集中在电网设备、储能系统、变压器、逆变器和运营商；若招标价格继续下行或产能过剩，低毛利设备商和高负债扩产公司会承压。 对股票市场的关键不是消息本身，而是它是否能带来盈利预期、估值折现率或资金流方向的变化。观察指标：电网投资计划、储能/特高压招标价格、核电审批节奏、设备龙头订单。投资建议：可先做研究池和小仓位观察，优先选择有订单、业绩或资金流验证的龙头，避免追逐没有基本面支撑的补涨股。</p>
+              </div>
+            </div>
+            <p><strong>受益方向：</strong>电网设备、储能、特高压、核电、电力运营</p>
+            <p><strong>风险观察：</strong>招标价格下行、项目投产延迟、设备毛利率承压、消息反转</p>
+            <div class="stock-impact">
+              <div><strong>利好股票清单</strong><span>国电南瑞(600406)、特变电工(600089)、许继电气(000400)、阳光电源(300274)、宁德时代(300750)</span></div>
+              <div><strong>利空股票清单</strong><span>低毛利储能集成商、高负债扩产设备商、低效光伏组件企业</span></div>
+            </div>
+            <p class="source-line"><strong>来源：</strong>消息来源：四川日报；发布时间：2026-12-17T21:45:51+00:00；检索主题：能源电力与储能；原始标题：总投资90亿元储能电芯项目在宜宾投产 - 四川日报、<a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE1Uc2pPU1hfS1VBOEpnbVM2SFE5RVRiSEIxd20tWUpnZll1X251RkdhcWFmRnBqWlpaR3VBSjI0MUdpYjc0S1NjX1RvLVA1a2FDNUE3N1FCbkR6YTk3LWpSTEJYSW9RaEVvZlE?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：财联社；发布时间：2026-12-17T21:12:58+00:00；检索主题：能源电力与储能；原始标题：海外研选 | 高盛：全球电池供需比或2029年触底 储能增长难抵过剩 - 财联社、<a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTE94ZUFJWGtLVTgyS2FBY0hQSHBnWFV6THBLXzl2VEM2LWozdWhZU1Qyb2p3Uk1iTlZTd2hmVzJ1NVR4VjUzOWRPeQ?oc=5" target="_blank" rel="noreferrer">原文链接</a>、消息来源：中新网·新疆；发布时间：2026-12-17T16:06:49+00:00；检索主题：新能源车与电池；原始标题：低温巡检充电桩 保障冬日绿色出行 - 中新网·新疆、<a href="https://news.google.com/rss/articles/CBMigwFBVV95cUxPNG56a1paU2Y4dXdFQlpTMHE0TW9NU0RrOEVacF8ycG1jM0R0enB4dmtpVjlmT1VfZWpIcmNVUklxNnE3U1dpMGJrMndERGQ4RXhjdjJBUFhUYzllZFJJMzRackZVSHdiOFdxZ2paYjQ0ZVR4QVgzVDdlZmxnZ25qekpuWQ?oc=5" target="_blank" rel="noreferrer">原文链接</a></p>
+          </article></section>
+        <section id="analysis"><h2>分主题研究框架</h2><article class="item-block analysis-block">
+            <h3>今日十大核心事件筛选逻辑</h3>
+            <p>本次筛选不是按媒体标题排序，而是把 67 条线索拆成宏观、资金、产业、公告和日历，再按可验证性、量化信息和资产映射排序。当前市场判断：中性偏积极。全球风险资产整体偏强，适合把政策、AI算力、港股科技和顺周期资源放入重点观察池。 今日靠前的可复核事实包括：美股三大指数集体大涨；同时涉及美联储官员称明年或还需加息数次丨美股复盘；英镑下挫；同时涉及英国疲弱经济数据令英国央行前景蒙阴；美联储收紧政策支撑美元；能源冲击持续；同时涉及欧洲央行如期加息25个基点；2027年通胀预期上调至3.1%，量化信息包括25个、3.1%、25个基点。可直接跟踪的量化线索：25个、3.1%、超4%、146只、195只、138只、1亿元、60万亿。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>优先研究同时具备具体事件、量化指标、价格反应和公司/产业链验证的主题。、同一主题内区分真正受益者与情绪扩散对象，只有订单、价格、资金流或政策细则能继续验证时才提高仓位。</dd></div>
+              <div><dt>风险约束</dt><dd>单一标题可能遗漏关键上下文。、免费聚合源可能延迟，需回看原文和公告。</dd></div>
+              <div><dt>跟踪指标</dt><dd>美股三大指数集体大涨；同时涉及美联储官员称明年或还需加息数次丨美股复盘、英镑下挫；同时涉及英国疲弱经济数据令英国央行前景蒙阴；美联储收紧政策支撑美元、能源冲击持续；同时涉及欧洲央行如期加息25个基点；2027年通胀预期上调至3.1%，量化信息包括25个、3.1%、25个基点、国际油价大幅收涨超4% 特朗普重申美联储应降低利率；同时涉及环球市场，量化信息包括超4%、4%</dd></div>
+            </dl>
+          </article>
+<article class="item-block analysis-block">
+            <h3>全球资本市场复盘</h3>
+            <p>全球市场复盘要把指数涨跌和消息线索合并看：若美股科技、港股科技和A股成长同步走强，资金通常在交易AI盈利和流动性改善；若黄金、美元或能源强于权益，则说明避险、通胀或地缘变量仍在定价。今日市场信号中波动较大的指标是：VIX 波动率, 以太坊, COMEX 铜, 日经225, 纳斯达克100。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>若强势指标集中在美股科技和恒生科技，可优先看AI算力、半导体和互联网平台的跨市场映射。、若强势指标集中在资源、能源或欧洲日本顺周期，则把有价格弹性和出口订单的公司放入观察池。</dd></div>
+              <div><dt>风险约束</dt><dd>单日指数涨跌可能只是情绪修复。、美元和美债反向波动会快速压制成长股估值。</dd></div>
+              <div><dt>跟踪指标</dt><dd>VIX 波动率、以太坊、COMEX 铜、日经225、纳斯达克100</dd></div>
+            </dl>
+          </article>
+<article class="item-block analysis-block">
+            <h3>今日最重要产业趋势</h3>
+            <p>今日产业线索分布：AI 13 条、半导体 6 条、能源电力 4 条、新能源 4 条。需要优先研究的不是行业名称，而是具体催化：The $440 Billion Threat Faced by Microsoft；同时涉及Amazon and Google；Elizabeth Warren’s AI Data Center Tax; Amazon&#x27;s CEO Says AWS Can Become a $1 Trillion Business - If It Can Stomach a $220 Billion Bill First; 港股收盘；同时涉及三大指数弱势震荡 AI概念股表现活跃; 投资人熊伟铭；同时涉及2027市场告别“AI狂热”；具身智能投资热潮或已结束。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>AI算力与半导体链条：从题材热度切到订单验证、能源电力：优先电网、储能和盈利质量较稳的环节、港股科技：用美元、南向和成交额确认修复持续性</dd></div>
+              <div><dt>风险约束</dt><dd>只看概念容易忽略价格、库存和毛利率。、产业链中上游和下游的受益方向可能完全相反。</dd></div>
+              <div><dt>跟踪指标</dt><dd>订单金额、招标价格、库存去化、龙头毛利率、资本开支</dd></div>
+            </dl>
+          </article>
+<article class="item-block analysis-block">
+            <h3>全球资金流向</h3>
+            <p>资金流向必须用美元、人民币、黄金、原油、美债、纳斯达克、恒生科技、沪深300和创业板交叉验证。如果权益和商品同涨，可能是增长预期；如果黄金和美元同强，往往是风险对冲。当前可观察指标：VIX 波动率, 以太坊, COMEX 铜, 日经225, 纳斯达克100, 标普500。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>美元走弱且美债收益率下行时，港股科技、A股成长和黄金更容易同时受益。、商品走强且股市不弱时，资源品和顺周期资产的胜率提高。</dd></div>
+              <div><dt>风险约束</dt><dd>美元突然走强会压缩新兴市场和高估值成长股估值。、VIX抬升时主题交易容易快速降温。</dd></div>
+              <div><dt>跟踪指标</dt><dd>美元/离岸人民币、美债10年收益率、黄金、WTI原油、VIX</dd></div>
+            </dl>
+          </article>
+<article class="item-block analysis-block">
+            <h3>政策与公告解读</h3>
+            <p>政策和公告要看真实目的：稳增长、促消费、扩投资、科技自主、能源安全或资本市场活跃。今日政策/公告可复核线索：美股三大指数集体大涨；同时涉及美联储官员称明年或还需加息数次丨美股复盘; 英镑下挫；同时涉及英国疲弱经济数据令英国央行前景蒙阴；美联储收紧政策支撑美元; 能源冲击持续；同时涉及欧洲央行如期加息25个基点；2027年通胀预期上调至3.1%，量化信息包括25个、3.1%、25个基点; 国际油价大幅收涨超4% 特朗普重申美联储应降低利率；同时涉及环球市场，量化信息包括超4%、4%。不同目的对应完全不同的受益公司，不能只按标题判断利好。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>稳增长偏利好基建、电网、央国企和高股息。、科技自主偏利好半导体设备材料、国产算力和工业软件。</dd></div>
+              <div><dt>风险约束</dt><dd>政策预期如果没有细则和资金配套，容易兑现后回落。、公司公告若没有利润率和现金流改善，利好强度有限。</dd></div>
+              <div><dt>跟踪指标</dt><dd>证监会/央行/财政部文件、交易所公告、重大合同、回购增持、业绩预告</dd></div>
+            </dl>
+          </article>
+<article class="item-block analysis-block">
+            <h3>未来7天重要事件</h3>
+            <p>未来一周的经济数据、央行表态、财报、政策会议和产业大会，主要通过预期差影响市场，而不是通过事件本身机械利好利空。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>数据低于预期但带来降息预期时，成长和黄金可能受益。、财报超预期且指引上修时，龙头公司比概念股更有持续性。</dd></div>
+              <div><dt>风险约束</dt><dd>预期过满时，利好兑现也可能下跌。、重要会议前后波动会放大，仓位不宜过度集中。</dd></div>
+              <div><dt>跟踪指标</dt><dd>经济数据、央行会议、美股科技财报、行业大会、新品发布</dd></div>
+            </dl>
+          </article>
+<article class="item-block analysis-block">
+            <h3>投资机会与行动清单</h3>
+            <p>从基金经理视角看，当前更适合把机会分成1个月事件交易、3个月产业验证和1年主线配置三层，而不是把所有事件都变成买入建议。</p>
+            <dl class="idea-facts">
+              <div><dt>机会观察</dt><dd>1个月：关注有明确催化和价格确认的AI、港股科技、政策受益方向。、3个月：关注订单和业绩能持续验证的半导体、储能、电网。、1年：持续跟踪AI算力国产化、能源安全和高股息资产重估。</dd></div>
+              <div><dt>风险约束</dt><dd>没有失效条件的机会不应提高仓位。、报告中的股票清单是研究池，不是直接买卖指令。</dd></div>
+              <div><dt>跟踪指标</dt><dd>今天最强主线、最值得研究的一家公司、三大风险、未来一年主线</dd></div>
+            </dl>
+          </article></section>
+        <section id="ideas"><h2>投资机会</h2>
+          <article class="item-block">
+            <div class="score-line"><span>可分批关注</span><span>约60%-70%</span><span>置信度 70 / 100</span></div>
+            <h3>AI算力与半导体链条：从题材热度切到订单验证</h3>
+            <p>AI主线能否继续扩散，关键不在标题热度，而在云厂商资本开支、服务器出货、光模块订单、国产算力政策和半导体设备订单能否互相验证。</p>
+            <dl class="idea-facts">
+              <div><dt>周期</dt><dd>1-3个月</dd></div>
+              <div><dt>风险等级</dt><dd>中</dd></div>
+              <div><dt>核心催化剂</dt><dd>云厂商资本开支上修、国产算力政策、光模块订单、半导体设备国产替代</dd></div>
+              <div><dt>代表行业/ETF/公司</dt><dd>中际旭创、工业富联、寒武纪、中芯国际、半导体ETF</dd></div>
+              <div><dt>定价状态</dt><dd>热门环节已有较多定价，后续要看订单和业绩能否兑现。</dd></div>
+              <div><dt>适合仓位</dt><dd>轻仓到标准仓</dd></div>
+              <div><dt>失效条件</dt><dd>海外AI龙头回调并伴随资本开支预期下修，或A/H相关公司公告与订单验证低于预期。</dd></div>
+              <div><dt>观察指标</dt><dd>纳斯达克100、英伟达/博通走势、光模块订单、服务器出货、科创50</dd></div>
+            </dl>
+          </article>
+
+
+          <article class="item-block">
+            <div class="score-line"><span>等待确认</span><span>约55%-65%</span><span>置信度 64 / 100</span></div>
+            <h3>能源电力：优先电网、储能和盈利质量较稳的环节</h3>
+            <p>新能源从总量扩张进入结构分化，电网投资、储能招标、核电审批和电力市场化比单纯光伏组件扩产更值得跟踪。</p>
+            <dl class="idea-facts">
+              <div><dt>周期</dt><dd>3-12个月</dd></div>
+              <div><dt>风险等级</dt><dd>中</dd></div>
+              <div><dt>核心催化剂</dt><dd>电网投资加速、储能项目落地、核电审批、海外需求改善</dd></div>
+              <div><dt>代表行业/ETF/公司</dt><dd>国电南瑞、特变电工、阳光电源、宁德时代、电力设备ETF</dd></div>
+              <div><dt>定价状态</dt><dd>电网和储能优于产能过剩环节，仍需等待价格和订单验证。</dd></div>
+              <div><dt>适合仓位</dt><dd>轻仓观察</dd></div>
+              <div><dt>失效条件</dt><dd>招标价格继续下行、设备毛利率承压，或项目投运进度明显低于预期。</dd></div>
+              <div><dt>观察指标</dt><dd>储能招标、电网投资、组件价格、锂价、龙头毛利率</dd></div>
+            </dl>
+          </article>
+
+
+          <article class="item-block">
+            <div class="score-line"><span>持有观察</span><span>约55%-65%</span><span>置信度 62 / 100</span></div>
+            <h3>港股科技：用美元、南向和成交额确认修复持续性</h3>
+            <p>港股科技的弹性来自美元流动性、南向资金和平台经济预期共振；若只有单日上涨而缺少成交和资金流确认，持续性会打折。</p>
+            <dl class="idea-facts">
+              <div><dt>周期</dt><dd>1个月</dd></div>
+              <div><dt>风险等级</dt><dd>中</dd></div>
+              <div><dt>核心催化剂</dt><dd>美元走弱、南向资金回流、平台经济业绩修复、回购增持</dd></div>
+              <div><dt>代表行业/ETF/公司</dt><dd>腾讯控股、阿里巴巴-W、美团-W、小米集团-W、恒生科技ETF</dd></div>
+              <div><dt>定价状态</dt><dd>修复交易已经启动时更要看资金持续性，而不是只看估值低。</dd></div>
+              <div><dt>适合仓位</dt><dd>轻仓到标准仓</dd></div>
+              <div><dt>失效条件</dt><dd>美元重新走强、恒生科技放量下破，或平台龙头业绩指引转弱。</dd></div>
+              <div><dt>观察指标</dt><dd>恒生科技、南向资金、美元/离岸人民币、平台龙头成交额</dd></div>
+            </dl>
+          </article>
+
+
+          <article class="item-block">
+            <div class="score-line"><span>持有观察</span><span>约55%-60%</span><span>置信度 60 / 100</span></div>
+            <h3>宏观对冲：保留黄金、红利和能源作为组合稳定器</h3>
+            <p>当美元、利率、地缘和商品价格存在不确定性时，黄金、能源和高股息资产可以对冲成长股波动，也能在风险偏好下降时提供组合缓冲。</p>
+            <dl class="idea-facts">
+              <div><dt>周期</dt><dd>1-6个月</dd></div>
+              <div><dt>风险等级</dt><dd>中低</dd></div>
+              <div><dt>核心催化剂</dt><dd>降息预期升温、地缘风险、油价上行、避险资金流入</dd></div>
+              <div><dt>代表行业/ETF/公司</dt><dd>黄金ETF、紫金矿业、中国海油、红利ETF、高股息央国企</dd></div>
+              <div><dt>定价状态</dt><dd>属于组合底仓和对冲仓，不适合按短线题材方式追高。</dd></div>
+              <div><dt>适合仓位</dt><dd>轻仓到标准仓</dd></div>
+              <div><dt>失效条件</dt><dd>实际利率快速上行且黄金跌破关键支撑，或红利资产拥挤导致估值明显透支。</dd></div>
+              <div><dt>观察指标</dt><dd>美债10年收益率、美元/离岸人民币、黄金、WTI原油、VIX</dd></div>
+            </dl>
+          </article>
+        </section>
+
+        <section>
+          <h2>机构视角摘要</h2>
+          <p>中性偏积极。全球风险资产整体偏强，适合把政策、AI算力、港股科技和顺周期资源放入重点观察池。</p>
+          <blockquote class="read-block">
+            <h3>AI算力与半导体链条：从题材热度切到订单验证</h3>
+            <p>AI主线能否继续扩散，关键不在标题热度，而在云厂商资本开支、服务器出货、光模块订单、国产算力政策和半导体设备订单能否互相验证。</p>
+            <p><strong>配置倾向：</strong>可分批关注；轻仓到标准仓</p>
+          </blockquote>
+<blockquote class="read-block">
+            <h3>能源电力：优先电网、储能和盈利质量较稳的环节</h3>
+            <p>新能源从总量扩张进入结构分化，电网投资、储能招标、核电审批和电力市场化比单纯光伏组件扩产更值得跟踪。</p>
+            <p><strong>配置倾向：</strong>等待确认；轻仓观察</p>
+          </blockquote>
+<blockquote class="read-block">
+            <h3>港股科技：用美元、南向和成交额确认修复持续性</h3>
+            <p>港股科技的弹性来自美元流动性、南向资金和平台经济预期共振；若只有单日上涨而缺少成交和资金流确认，持续性会打折。</p>
+            <p><strong>配置倾向：</strong>持有观察；轻仓到标准仓</p>
+          </blockquote>
+<blockquote class="read-block">
+            <h3>宏观对冲：保留黄金、红利和能源作为组合稳定器</h3>
+            <p>当美元、利率、地缘和商品价格存在不确定性时，黄金、能源和高股息资产可以对冲成长股波动，也能在风险偏好下降时提供组合缓冲。</p>
+            <p><strong>配置倾向：</strong>持有观察；轻仓到标准仓</p>
+          </blockquote>
+        </section>
+
+        <section id=""><h2>我的行动清单</h2><ul class="plain-list detail-list"><li>先判断今天资金交易的是利率、美元、政策、AI盈利，还是单纯情绪修复。</li>
+<li>把最高重要程度的3条核心事件回看原文，确认是否有量化信息、公告细节或权威来源。</li>
+<li>每个股票清单只作为研究池，先看订单、业绩、成交额和龙头相对强弱是否验证。</li>
+<li>可分批关注：AI算力与半导体链条：从题材热度切到订单验证；重点观察纳斯达克100、英伟达/博通走势、光模块订单。</li>
+<li>等待确认：能源电力：优先电网、储能和盈利质量较稳的环节；重点观察储能招标、电网投资、组件价格。</li>
+<li>持有观察：港股科技：用美元、南向和成交额确认修复持续性；重点观察恒生科技、南向资金、美元/离岸人民币。</li>
+<li>今天最需要复核的事件：宏观：美股三大指数集体大涨，美联储官员称明年或还需加息数次丨美股复盘。</li></ul></section>
+        <section id="risks"><h2>风险提示</h2><ul class="plain-list detail-list"><li>免费行情和RSS聚合源可能延迟或缺失，关键结论需要回看原始来源、交易所公告和公司披露。</li>
+<li>AI或规则生成观点不能替代独立判断，所有建议都必须结合仓位、止损和失效条件。</li>
+<li>股票清单代表受益/受损方向，不等同于买卖指令。</li>
+<li>部分资产单日跌幅较大，说明风险偏好可能低于新闻标题呈现的乐观程度。</li></ul></section>
+        <section>
+          <h2>数据来源与可信度说明</h2>
+          <p>中国大陆指数优先来自新浪行情接口，海外市场、商品、汇率等来自 Yahoo Finance chart 免费接口，可能存在延迟、缺口或临时不可用；投资判断仍需结合交易所、公司公告和券商数据复核。</p>
+<p>宏观代理指标来自 Yahoo Finance 免费接口，覆盖美债、波动率、商品和加密资产；这些是资金环境代理变量，不等同于官方宏观统计。</p>
+<p>新闻证据包来自 Google News RSS 的多主题检索矩阵，覆盖全球宏观、A股、港股、美股科技、AI算力、半导体、能源电力、资源品、公告和未来事件日历。报告会把标题、来源、发布时间、检索主题作为可复核证据；涉及投资结论时仍需回看原文和公司公告。</p>
+<p>公告线索来自 Google News 对巨潮资讯、交易所、港交所披露易和 SEC 的公开索引；当前阶段只用于发现线索，正式判断必须打开公告原文复核。</p>
+<p>AI 模型调用状态：调用 deepseek / deepseek-chat 失败，已自动退回规则版报告。失败原因：402 Client Error: Payment Required for url: https://api.deepseek.com/chat/completions</p>
+<p>质量检查：通过基础完整性检查。</p>
+        </section>
+      </article>
+      <aside class="side-rail">
+        <div class="rail-block">
+          <h2>报告导航</h2>
+          <a href="#events">核心事件</a>
+          <a href="#ideas">投资机会</a>
+          <a href="#risks">风险提示</a>
+        </div>
+        <div class="rail-block">
+          <h2>切换报告</h2>
+          <a class="report-link" href="2026-12-17-morning.html">上一篇：2026-12-17 盘前投研日报</a>
+          <span class="muted-link">下一篇：无</span>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script>
+  </script>
+
+</body>
+</html>
